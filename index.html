@@ -3,442 +3,519 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mas Day | GIS Specialist</title>
-    <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+    <title>Mas Day | GIS Builder 3D</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        /* --- CSS VARIABLES (THEMING SYSTEM) --- */
-        
-        /* 1. DEFAULT DARK MODE (BLACK EDITION) */
+        /* ============================================================
+           CSS VARIABLES & RESET
+           ============================================================ */
         :root {
-            --bg-body: #000000;
-            --bg-card: #0a0a0a;
-            --text-main: #ffffff;
-            --text-secondary: #aaaaaa; 
-            --primary: #00f2ff;       /* Electric Cyan */
-            --primary-glow: rgba(0, 242, 255, 0.5);
-            --accent: #00ff9d;        
-            --border-color: rgba(255, 255, 255, 0.15);
-            --terrain-filter: none;   
-            --drone-filter: drop-shadow(0 15px 25px rgba(0, 242, 255, 0.2));
-            --bg-footer: linear-gradient(180deg, #050505, #000000); 
-            --radius: 20px;
-            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            
-            /* Background Pattern Dark */
-            --bg-image: 
-                radial-gradient(circle at 50% 50%, rgba(20, 20, 20, 1) 0%, rgba(0, 0, 0, 1) 80%),
-                linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            --bg-body: #f0f2f5;
+            --text-main: #1e272e;
+            --primary-blue: #2e86de;
+            --primary-red: #ee5253;
+            --primary-yellow: #feca57;
+            --primary-green: #1dd1a1;
+            --lego-stud-top: rgba(255,255,255,0.4);
+            --brick-shadow: rgba(0,0,0,1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
-        /* 2. LIGHT MODE OVERRIDE */
-        [data-theme="light"] {
-            --bg-body: #f8fafc;       
-            --bg-card: #ffffff;       
-            --text-main: #0f172a;     
-            --text-secondary: #475569;
-            --primary: #0284c7;       
-            --primary-glow: rgba(2, 132, 199, 0.2);
-            --accent: #059669;        
-            --border-color: #cbd5e1;  
-            --bg-footer: linear-gradient(180deg, #f1f5f9, #e2e8f0); 
-            --terrain-filter: invert(1) brightness(0.9) opacity(0.6); 
-            --drone-filter: drop-shadow(0 15px 25px rgba(0, 0, 0, 0.15));
-            --bg-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+        [data-theme="dark"] {
+            --bg-body: #1e272e;
+            --text-main: #ffffff;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
-        
         body {
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Fredoka', sans-serif;
             background-color: var(--bg-body);
             color: var(--text-main);
-            line-height: 1.6;
             overflow-x: hidden;
-            background-image: var(--bg-image);
-            background-size: 40px 40px; 
-            transition: background-color 0.5s ease, color 0.5s ease;
+            transition: background-color 0.3s ease;
+            background-image: radial-gradient(var(--text-main) 2px, transparent 2px);
+            background-size: 35px 35px;
+            background-attachment: fixed;
+            opacity: 1;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: inherit;
+            opacity: 0.1;
+            z-index: -1;
         }
 
-        /* --- UTILITIES --- */
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 25px; position: relative; z-index: 5; }
-        .section-padding { padding: 100px 0; }
-        .text-center { text-align: center; }
-        h1, h2, h3 { font-weight: 700; letter-spacing: -0.5px; }
-        h2 { font-size: 2.5rem; margin-bottom: 15px; background: linear-gradient(to right, var(--text-main), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; display: inline-block; }
-        p { color: var(--text-secondary); font-size: 1.1rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 
-        /* --- BUTTONS --- */
-        .btn { display: inline-block; padding: 14px 35px; border-radius: 50px; font-weight: 600; text-decoration: none; transition: var(--transition); cursor: pointer; border: 2px solid transparent; position: relative; overflow: hidden; z-index: 1; }
-        .btn-primary { background: linear-gradient(45deg, var(--primary), #3b82f6); color: var(--bg-body); box-shadow: 0 4px 20px var(--primary-glow); border: none; }
-        [data-theme="dark"] .btn-primary { color: #000; font-weight: 700; }
-        [data-theme="light"] .btn-primary { color: #fff; }
-        .btn-primary:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 10px 40px var(--primary-glow); }
-        .btn-outline { background: transparent; border: 2px solid var(--text-secondary); color: var(--text-main); }
-        [data-theme="light"] .btn-outline { border-color: var(--primary); color: var(--primary); background: rgba(255,255,255,0.8); }
-        .btn-outline:hover { background: var(--text-main); color: var(--bg-body); border-color: var(--text-main); transform: translateY(-5px); }
-        [data-theme="light"] .btn-outline:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+        /* ============================================================
+           LEGO BRICK SYSTEM (3D ISOMETRIC)
+           ============================================================ */
+        .brick-container {
+            position: relative;
+            margin-top: 24px;
+            transition: var(--transition);
+        }
+        .brick-container:hover { transform: translateY(-8px); }
 
-        /* --- CONTROLS --- */
-        .controls-wrapper { position: fixed; top: 30px; right: 30px; z-index: 1000; display: flex; gap: 15px; }
-        .control-btn { background: var(--bg-card); padding: 8px 15px; border-radius: 50px; cursor: pointer; display: flex; align-items: center; gap: 10px; backdrop-filter: blur(10px); border: 1px solid var(--border-color); transition: var(--transition); box-shadow: 0 5px 15px rgba(0,0,0,0.1); color: var(--text-main); }
-        .control-btn:hover { transform: translateY(-3px); border-color: var(--primary); color: var(--primary); }
-        .lang-flag img { width: 24px; height: 16px; display: block; border-radius: 2px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-        .control-text { font-weight: 700; font-size: 0.9rem; }
-
-        /* --- HERO SECTION --- */
-        .hero {
-            min-height: 100vh;
-            display: flex; align-items: center; position: relative; padding-top: 60px; overflow: hidden;
+        .brick-top {
+            position: absolute;
+            top: -16px;
+            left: 0;
+            width: 100%;
+            height: 32px;
+            border: 4px solid #000;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 0 16px;
+            z-index: 0;
         }
 
-        /* --- TERRAIN --- */
-        .terrain-wrapper {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 60%;
-            z-index: 0; pointer-events: none; overflow: hidden;
-            filter: var(--terrain-filter); 
-            transition: filter 0.5s ease;
-            mask-image: linear-gradient(to bottom, transparent 0%, black 20%);
-            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 20%);
+        .stud {
+            width: 32px;
+            height: 18px;
+            position: relative;
+            flex-shrink: 0;
         }
-        .terrain-layer { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; background-repeat: repeat-x; background-position: bottom left; }
-        .terrain-1 { height: 85%; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 1200 300' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 300 V 220 C 150 120 350 280 550 180 S 950 120 1200 220 V 300 Z' fill='%23111111' fill-opacity='1' stroke='none' /%3E%3C/svg%3E"); background-size: 50% 100%; animation: terrainScroll 80s linear infinite; z-index: 1; }
-        .terrain-2 { height: 65%; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 1200 300' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 300 V 260 C 200 220 300 180 500 240 S 900 160 1200 250 V 300 Z' fill='%23050505' fill-opacity='1' stroke='none' /%3E%3C/svg%3E"); background-size: 50% 100%; animation: terrainScroll 40s linear infinite; z-index: 2; }
-        .terrain-3 { height: 35%; background-image: linear-gradient(90deg, rgba(0, 242, 255, 0.1) 1px, transparent 1px), linear-gradient(rgba(0, 242, 255, 0.1) 1px, transparent 1px); background-size: 60px 60px; transform: perspective(600px) rotateX(50deg); transform-origin: bottom; animation: gridScroll 4s linear infinite; z-index: 3; bottom: -60px; border-top: none; }
-        [data-theme="light"] .terrain-3 { background-image: linear-gradient(90deg, rgba(2, 132, 199, 0.1) 1px, transparent 1px), linear-gradient(rgba(2, 132, 199, 0.1) 1px, transparent 1px); }
+        .stud-base {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 12px;
+            border-left: 4px solid #000;
+            border-right: 4px solid #000;
+            border-bottom: 4px solid #000;
+            border-radius: 0 0 16px 16px;
+            background: rgba(0,0,0,0.2);
+        }
+        .stud-top {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 12px;
+            border: 4px solid #000;
+            border-radius: 16px;
+            background: inherit;
+        }
+        .stud-shine {
+            position: absolute;
+            top: 2px;
+            left: 4px;
+            width: 6px;
+            height: 2px;
+            background: var(--lego-stud-top);
+            border-radius: 4px;
+        }
 
-        /* --- DRONE SYSTEM --- */
-        .drone-system { position: absolute; top: 0; left: -250px; width: 250px; height: 100%; z-index: 4; pointer-events: none; animation: droneFly 15s linear infinite; }
-        .drone-unit { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); width: 180px; height: 100px; z-index: 2; animation: droneHover 3s ease-in-out infinite; filter: var(--drone-filter); }
-        [data-theme="light"] .drone-unit svg path { stroke: #0284c7; }
-        [data-theme="light"] .drone-unit svg rect { fill: #334155; }
-        .scanner-beam { position: absolute; top: 15%; left: 50%; transform: translateX(-50%); width: 220px; height: 85%; background: linear-gradient(to bottom, var(--primary-glow) 0%, rgba(0,0,0,0) 100%); clip-path: polygon(45% 0, 55% 0, 100% 100%, 0% 100%); z-index: 1; margin-top: 55px; margin-left: -5px; animation: beamPulse 0.1s steps(2) infinite; }
-        .scanner-beam::after { content: ''; position: absolute; bottom: 20%; left: 0; width: 100%; height: 4px; background: var(--primary); box-shadow: 0 0 20px var(--primary); animation: scanVertical 1.5s linear infinite; }
+        .brick-side {
+            position: absolute;
+            top: 8px;
+            right: -12px;
+            width: 100%;
+            height: 100%;
+            border: 4px solid #000;
+            border-radius: 16px;
+            z-index: 0;
+            filter: brightness(0.8);
+        }
 
-        /* --- HERO CONTENT --- */
-        .hero-layout { display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 50px; position: relative; z-index: 5; }
-        .hero h1 span { color: var(--primary); text-shadow: 0 0 20px var(--primary-glow); }
-        .badge { display: inline-block; background: rgba(0, 123, 255, 0.1); color: var(--primary); padding: 8px 20px; border-radius: 30px; margin-bottom: 25px; font-size: 0.9rem; font-weight: 600; letter-spacing: 1.5px; border: 1px solid var(--primary); text-transform: uppercase; backdrop-filter: blur(5px); }
+        .brick-body {
+            position: relative;
+            border: 4px solid #000;
+            border-radius: 16px;
+            padding: 24px;
+            z-index: 10;
+            box-shadow: 0 8px 0 0 var(--brick-shadow);
+            transition: var(--transition);
+            background: #fff;
+        }
+        .brick-container:active .brick-body {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 0 var(--brick-shadow);
+        }
+        .brick-highlight {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            right: 8px;
+            height: 6px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 8px;
+            pointer-events: none;
+        }
 
-        .profile-wrapper { position: relative; display: flex; justify-content: center; align-items: center; animation: fadeInUp 1.2s ease-out; height: 400px; }
-        .profile-radar { position: absolute; bottom: 60px; width: 150px; height: 50px; background: var(--primary-glow); border-radius: 50%; transform: scale(0); animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite; z-index: 0; }
-        .profile-pin { width: 220px; height: 220px; background: linear-gradient(135deg, var(--primary), #0077ff); border-radius: 50% 50% 50% 0; transform: rotate(-45deg); display: flex; align-items: center; justify-content: center; box-shadow: -10px 10px 20px rgba(0,0,0,0.2), 0 0 40px var(--primary-glow); position: relative; z-index: 2; animation: float 4s ease-in-out infinite; border: 4px solid rgba(255,255,255,0.2); }
-        .profile-img-inner { width: 200px; height: 200px; border-radius: 50%; overflow: hidden; transform: rotate(45deg); border: 4px solid var(--bg-body); background: var(--bg-body); }
-        .profile-img { width: 100%; height: 100%; object-fit: cover; }
-        .target-symbol { position: absolute; width: 300px; height: 300px; border: 1px dashed var(--primary); opacity: 0.3; border-radius: 50%; z-index: 1; animation: spin 20s linear infinite; }
+        /* Colors */
+        .color-red { background: var(--primary-red) !important; }
+        .color-blue { background: var(--primary-blue) !important; }
+        .color-yellow { background: var(--primary-yellow) !important; }
+        .color-green { background: var(--primary-green) !important; }
+        .color-white { background: #ffffff !important; }
 
-        /* --- CARDS & GRID --- */
-        .service-card, .portfolio-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius); transition: var(--transition); overflow: hidden; position: relative; z-index: 1; }
-        .service-card { padding: 40px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; height: 100%; }
-        .service-card:hover, .portfolio-card:hover { transform: translateY(-10px); border-color: var(--primary); box-shadow: 0 10px 30px var(--primary-glow); }
-        .service-icon { font-size: 3rem; background: linear-gradient(to bottom, var(--primary), #0077ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 20px; display: inline-block; line-height: 1.2; filter: drop-shadow(0 5px 15px rgba(0, 242, 255, 0.2)); }
-        .service-card h3 { font-size: 1.1rem; margin-bottom: 10px; }
-        .service-card p { font-size: 0.9rem; }
-        .skill-tag { display: inline-block; background: rgba(0, 123, 255, 0.1); color: var(--primary); padding: 5px 12px; border-radius: 20px; font-size: 0.8rem; margin-top: 10px; margin-right: 5px; border: 1px solid rgba(0, 123, 255, 0.2); }
-        .cta-section { background: var(--bg-footer); border-top: 1px solid var(--border-color); position: relative; overflow: hidden; }
-        .cta-section h2 { background: linear-gradient(to right, var(--text-main), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        .cta-section p { color: var(--text-secondary); opacity: 1; font-weight: 500; }
+        .side-red { background: #c0392b !important; }
+        .side-blue { background: #2980b9 !important; }
+        .side-yellow { background: #f39c12 !important; }
+        .side-green { background: #10ac84 !important; }
+        .side-white { background: #dcdde1 !important; }
 
-        /* Animations */
-        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes float { 0% { transform: rotate(-45deg) translateY(0px); } 50% { transform: rotate(-45deg) translateY(-15px); } 100% { transform: rotate(-45deg) translateY(0px); } }
-        @keyframes ping { 75%, 100% { transform: scale(2); opacity: 0; } }
-        @keyframes droneFly { 0% { left: -20%; } 100% { left: 120%; } }
-        @keyframes droneHover { 0%, 100% { transform: translateX(-50%) translateY(0) rotate(2deg); } 50% { transform: translateX(-50%) translateY(-10px) rotate(-1deg); } }
-        @keyframes propSpin { 0% { opacity: 0.7; transform: scaleX(1); } 50% { opacity: 0.9; transform: scaleX(0.9); } 100% { opacity: 0.7; transform: scaleX(1); } }
-        @keyframes blinkRed { 0%, 49% { fill: #ef4444; fill-opacity: 0.3; } 50%, 100% { fill: #ef4444; fill-opacity: 1; } }
-        @keyframes blinkGreen { 0%, 49% { fill: #22c55e; fill-opacity: 1; } 50%, 100% { fill: #22c55e; fill-opacity: 0.3; } }
-        @keyframes beamPulse { 0% { opacity: 0.6; } 100% { opacity: 0.8; } }
-        @keyframes scanVertical { 0% { bottom: 35%; opacity: 0; height: 1px; width: 80%; left: 10%; } 50% { opacity: 1; height: 4px; width: 100%; left: 0%; } 100% { bottom: 5%; opacity: 0; height: 1px; width: 80%; left: 10%; } }
-        @keyframes spin { 100% { transform: rotate(360deg); } }
-        @keyframes terrainScroll { 0% { background-position: 0px 0; } 100% { background-position: -2400px 0; } }
-        @keyframes gridScroll { 0% { background-position: 0px 0; } 100% { background-position: -60px 0; } }
+        .top-red { background: #ff6b6b !important; }
+        .top-blue { background: #54a0ff !important; }
+        .top-yellow { background: #ffdd59 !important; }
+        .top-green { background: #55efc4 !important; }
+        .top-white { background: #f5f6fa !important; }
 
-        .reveal { opacity: 0; transform: translateY(30px); transition: var(--transition); }
-        .reveal.active { opacity: 1; transform: translateY(0); }
-        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 60px; }
-        @media (min-width: 1100px) { .services-grid { grid-template-columns: repeat(5, 1fr); } }
-        .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-top: 60px; }
-        .portfolio-body { padding: 30px; }
+        /* ============================================================
+           BUTTONS & UTILS
+           ============================================================ */
+        .lego-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: 4px solid #000;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            text-decoration: none;
+            color: #000;
+            box-shadow: 0 6px 0 0 #000;
+            transition: var(--transition);
+            font-size: 14px;
+        }
+        .lego-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 0 0 #000; }
+        .lego-btn:active { transform: translateY(4px); box-shadow: none; }
 
-        @media (max-width: 992px) {
-            .hero-layout { grid-template-columns: 1fr; text-align: center; gap: 60px; display: flex; flex-direction: column-reverse; }
-            .hero { padding-top: 100px; }
-            .profile-pin { width: 180px; height: 180px; margin: 0 auto; }
-            .profile-img-inner { width: 160px; height: 160px; }
-            .profile-wrapper { height: auto; margin-bottom: 30px; }
-            .btn { width: 100%; margin-bottom: 10px; margin-left: 0 !important; }
-            .controls-wrapper { top: 20px; right: 20px; }
-            .drone-system { opacity: 0.5; }
-            .services-grid { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+        .controls { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; gap: 8px; }
+
+        /* ============================================================
+           LAYOUT
+           ============================================================ */
+        header { 
+            padding: 100px 0 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 48px;
+        }
+        @media (min-width: 1024px) {
+            header { flex-direction: row; justify-content: space-between; text-align: center; }
+        }
+
+        .header-deco { width: 200px; display: none; flex-direction: column; align-items: center; gap: 40px; }
+        @media (min-width: 1024px) { .header-deco { display: flex; } }
+
+        .main-content { flex: 1; display: flex; flex-direction: column; align-items: center; max-width: 700px; }
+        
+        .badge {
+            background: var(--primary-green);
+            color: #fff;
+            padding: 6px 16px;
+            border: 4px solid #000;
+            border-radius: 12px;
+            font-weight: 700;
+            transform: rotate(-2deg);
+            margin-bottom: 24px;
+            box-shadow: 0 4px 0 0 #000;
+        }
+
+        h1 { font-size: clamp(2rem, 8vw, 4rem); font-weight: 900; line-height: 1.1; margin-bottom: 24px; text-transform: uppercase; text-shadow: 0 4px 0 #000; }
+        .hero-sub { font-size: 18px; font-weight: 600; opacity: 0.8; margin-bottom: 32px; line-height: 1.6; }
+
+        .socials { display: flex; gap: 16px; margin-top: 32px; }
+        .social-link {
+            padding: 16px;
+            border: 4px solid #000;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 6px 0 0 #000;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .social-link:hover { transform: translateY(-4px); box-shadow: 0 10px 0 0 #000; }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 80px 0 40px;
+            text-transform: uppercase;
+            font-weight: 900;
+            font-size: 28px;
+        }
+        .line { flex: 1; height: 8px; background: rgba(0,0,0,0.1); border-radius: 4px; }
+
+        .grid-services { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 40px; }
+        .grid-projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 60px; }
+
+        .service-icon-box {
+            background: rgba(0,0,0,0.1);
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            border: 2px solid rgba(0,0,0,0.1);
+        }
+
+        .tag {
+            padding: 6px 12px;
+            background: var(--primary-yellow);
+            border: 3px solid #000;
+            border-radius: 10px;
+            font-size: 10px;
+            font-weight: 900;
+            box-shadow: 0 3px 0 0 #000;
+            color: #000;
+        }
+
+        footer { margin-top: 100px; padding-bottom: 60px; text-align: center; }
+        .worker-status {
+            margin-top: 24px;
+            font-family: monospace;
+            font-size: 12px;
+            opacity: 0.6;
+            background: rgba(0,0,0,0.05);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(0,0,0,0.1);
         }
     </style>
 </head>
 <body>
 
-    <!-- CONTROLS -->
-    <div class="controls-wrapper">
-        <div class="control-btn" onclick="toggleLanguage()">
-            <span class="lang-flag"><img id="flag-img" src="https://flagcdn.com/w40/id.png" alt="Indonesia Flag"></span>
-            <span class="control-text" id="lang-label">ID</span>
-        </div>
-        <div class="control-btn" onclick="toggleTheme()">
-            <i class="fas fa-moon" id="theme-icon"></i>
-        </div>
+    <div class="controls">
+        <button class="lego-btn color-yellow" onclick="toggleLang()" id="langBtn">EN</button>
+        <button class="lego-btn color-white" onclick="toggleTheme()" id="themeBtn">
+            <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
     </div>
 
-    <!-- HERO SECTION -->
-    <header class="hero">
-        
-        <!-- 1. DIGITAL TERRAIN -->
-        <div class="terrain-wrapper">
-            <div class="terrain-layer terrain-1"></div>
-            <div class="terrain-layer terrain-2"></div>
-            <div class="terrain-layer terrain-3"></div>
-        </div>
-
-        <!-- 3. DRONE SCANNER SYSTEM -->
-        <div class="drone-system">
-            <div class="drone-unit">
-                <svg viewBox="0 0 300 150" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <ellipse cx="60" cy="40" rx="35" ry="4" fill="#333" fill-opacity="0.6" style="animation: propSpin 0.1s infinite"/>
-                    <ellipse cx="240" cy="40" rx="35" ry="4" fill="#333" fill-opacity="0.6" style="animation: propSpin 0.1s infinite reverse"/>
-                    <path d="M100 70 L60 45" stroke="#444" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M200 70 L240 45" stroke="#444" stroke-width="6" stroke-linecap="round"/>
-                    <rect x="50" y="42" width="20" height="8" rx="2" fill="#222"/>
-                    <rect x="230" y="42" width="20" height="8" rx="2" fill="#222"/>
-                    <path d="M110 90 L100 110 L80 110" stroke="#333" stroke-width="4" fill="none"/>
-                    <path d="M190 90 L200 110 L220 110" stroke="#333" stroke-width="4" fill="none"/>
-                    <path d="M90 70 C90 50 110 40 150 40 C190 40 210 50 210 70 C210 85 190 95 150 95 C110 95 90 85 90 70 Z" fill="#111" stroke="currentColor" stroke-width="1.5"/>
-                    <path d="M120 50 C130 45 170 45 180 50 L175 60 H125 L120 50 Z" fill="currentColor" fill-opacity="0.3"/>
-                    <circle cx="150" cy="95" r="8" fill="#000"/>
-                    <path d="M140 100 H160 V115 C160 120 155 125 150 125 C145 125 140 120 140 115 V100 Z" fill="#222"/>
-                    <circle cx="150" cy="115" r="6" fill="currentColor" stroke="#fff" stroke-width="1"/>
-                    <path d="M110 70 L50 75" stroke="#444" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M190 70 L250 75" stroke="#444" stroke-width="6" stroke-linecap="round"/>
-                    <rect x="40" y="72" width="20" height="10" rx="2" fill="#222"/>
-                    <rect x="240" y="72" width="20" height="10" rx="2" fill="#222"/>
-                    <ellipse cx="50" cy="72" rx="40" ry="5" fill="#555" fill-opacity="0.5" style="animation: propSpin 0.08s infinite"/>
-                    <ellipse cx="250" cy="72" rx="40" ry="5" fill="#555" fill-opacity="0.5" style="animation: propSpin 0.08s infinite reverse"/>
-                    <circle cx="40" cy="78" r="3" class="nav-light-left" style="animation: blinkRed 1s infinite"/>
-                    <circle cx="260" cy="78" r="3" class="nav-light-right" style="animation: blinkGreen 1s infinite"/>
-                </svg>
+    <div class="container">
+        <header>
+            <!-- DECO LEFT -->
+            <div class="header-deco">
+                <div id="drone-svg"></div>
+                <div id="rtk-svg"></div>
             </div>
-            <div class="scanner-beam"></div>
-        </div>
 
-        <div class="container hero-layout">
-            <div class="hero-text">
-                <span class="badge" data-id="GIS & Pemetaan Specialist" data-en="GIS & Mapping Specialist">GIS & Pemetaan Specialist</span>
-                <h1 data-id="Solusi Pemetaan Berbasis <span>Data.</span>" data-en="Mapping Solutions Driven by <span>Data.</span>">Solusi Pemetaan Berbasis <span>Data.</span></h1>
-                <p style="margin-bottom: 40px;" data-id="Mengubah data geografis kompleks menjadi informasi visual yang berharga. Berpengalaman di Instansi Pemerintah Pusat dan Konsultan Perusahaan dengan fokus pada akurasi dan ketepatan waktu." data-en="Transforming complex geographic data into valuable visual information. Experienced at Central Government Agencies and Corporate Consultants with a focus on accuracy and timeliness.">Mengubah data geografis kompleks menjadi informasi visual yang berharga. Berpengalaman di Instansi Pemerintah Pusat dan Konsultan Perusahaan dengan fokus pada akurasi dan ketepatan waktu.</p>
+            <!-- MAIN -->
+            <div class="main-content">
+                <div class="badge" data-key="badge">GIS & PEMETAAN SPECIALIST</div>
+                <h1 id="hero-title">BANGUN DATA JADI <span style="color: var(--primary-blue)">PETA.</span></h1>
+                <p class="hero-sub" data-key="sub">Spesialis menyusun data geografis kompleks menjadi informasi visual yang kokoh dan presisi.</p>
                 
-                <div style="margin-bottom: 25px;">
-                    <a href="mailto:genhidayatullah32@gmail.com" class="btn btn-primary"><i class="fas fa-envelope" style="margin-right: 8px;"></i> <span data-id="Hubungi Saya" data-en="Contact Me">Hubungi Saya</span></a>
-                    <a href="#portfolio" class="btn btn-outline" style="margin-left: 10px;"><span data-id="Lihat Portfolio" data-en="View Portfolio">Lihat Portfolio</span></a>
+                <div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;">
+                    <a href="mailto:genhidayatullah32@gmail.com" class="lego-btn color-red" style="color:white">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <span data-key="btnContact">Hubungi Saya</span>
+                    </a>
+                    <a href="#projects" class="lego-btn color-blue" style="color:white">
+                        <span data-key="btnProjects">Lihat Proyek</span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    </a>
                 </div>
 
-                <div style="display: flex; gap: 20px; align-items: center;">
-                    <span style="font-size: 0.9rem; opacity: 0.8;" data-id="Sosial Media:" data-en="Social Media:">Sosial Media:</span>
-                    <a href="https://www.linkedin.com/in/mrday9" target="_blank" style="color: var(--text-main); font-size: 1.8rem; transition: color 0.3s;"><i class="fab fa-linkedin"></i></a>
-                    <a href="https://github.com/hidayatullahgeodesy" target="_blank" style="color: var(--text-main); font-size: 1.8rem; transition: color 0.3s;"><i class="fab fa-github"></i></a>
+                <div class="socials">
+                    <a href="https://github.com/hidayatullahgeodesy" target="_blank" class="social-link">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                    </a>
+                    <a href="https://www.linkedin.com/in/hidayatullah-day" target="_blank" class="social-link" style="background: var(--primary-blue); color: white;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
+                    </a>
                 </div>
+
+                <div class="worker-status">Worker Status: <span style="color: var(--primary-blue); font-weight: bold;">Hono / Cloudflare</span></div>
             </div>
 
-            <div class="profile-wrapper">
-                <div class="target-symbol"></div>
-                <div class="profile-radar"></div>
-                <div class="profile-pin">
-                    <div class="profile-img-inner">
-                        <img src="https://media.licdn.com/dms/image/v2/D5603AQGUBPmspPQszA/profile-displayphoto-scale_200_200/B56ZiMvM7HHMAY-/0/1754707843036?e=1767225600&v=beta&t=JoWMLvjL2eFJv1ocrDmUopD1P8zwDxkbkuXJM9uMECM" alt="Hidayatullah Profile" class="profile-img">
-                    </div>
-                </div>
+            <!-- DECO RIGHT -->
+            <div class="header-deco">
+                <div id="ts-svg"></div>
+                <div id="map-svg"></div>
             </div>
+        </header>
+
+        <!-- TOOLBOX -->
+        <div class="section-title">
+            <h2 data-key="titleToolbox">Kotak Alat Saya</h2>
+            <div class="line"></div>
         </div>
-    </header>
+        <div class="grid-services" id="services-grid"></div>
 
-    <!-- SERVICES -->
-    <section class="section-padding">
-        <div class="container">
-            <div class="text-center reveal">
-                <h2 data-id="Keahlian & Layanan" data-en="Expertise & Services">Keahlian & Layanan</h2>
-                <p data-id="Pendekatan teknis modern untuk kebutuhan spasial dan digital Anda." data-en="Modern technical approach for your spatial and digital needs.">Pendekatan teknis modern untuk kebutuhan spasial dan digital Anda.</p>
-            </div>
-
-            <div class="services-grid">
-                <div class="service-card reveal">
-                    <div class="service-icon"><i class="fas fa-satellite-dish"></i></div>
-                    <h3 data-id="Survey GNSS & Data" data-en="GNSS Survey & Data">Survey GNSS & Data</h3>
-                    <p data-id="Pengolahan data GPS Rinex, pengukuran titik koordinat presisi, dan analisis jaring kontrol survey menggunakan TBC." data-en="Processing GPS Rinex data, precision coordinate measurement, and survey control network analysis using TBC.">Pengukuran presisi tinggi dan pengolahan data survey menggunakan AutoCAD Land Desktop serta Trimble Business Center (TBC).</p>
-                </div>
-                <div class="service-card reveal" style="transition-delay: 0.1s;">
-                    <div class="service-icon"><i class="fas fa-map"></i></div>
-                    <h3 data-id="Analisis GIS & Digitasi" data-en="GIS Analysis & Digitization">Analisis GIS & Digitasi</h3>
-                    <p data-id="Pengolahan data spasial, digitasi peta, dan manajemen basis data menggunakan QGIS dan ArcGIS (Pro/Desktop)." data-en="Spatial data processing, map digitization, and database management using QGIS and ArcGIS (Pro/Desktop).">Analisis spasial mendalam, validasi batas, dan pengolahan data vektor menggunakan software QGIS, ArcGIS Pro, dan ArcMap.</p>
-                </div>
-                <div class="service-card reveal" style="transition-delay: 0.2s;">
-                    <div class="service-icon"><i class="fas fa-server"></i></div>
-                    <h3 data-id="Advanced WebGIS" data-en="Advanced WebGIS">Advanced WebGIS</h3>
-                    <p data-id="Pembuatan WebMaps kompleks dengan Docker, GeoServer, serta integrasi Backend & Frontend profesional." data-en="Creation of complex WebMaps using Docker, GeoServer, and professional Backend & Frontend integration.">Membangun sistem peta interaktif menggunakan GeoServer, PostgreSQL, dan Docker. Deployment cloud (AWS EC2) dengan keamanan terjamin.</p>
-                </div>
-                <div class="service-card reveal" style="transition-delay: 0.3s;">
-                    <div class="service-icon"><i class="fas fa-cloud-upload-alt"></i></div>
-                    <h3 data-id="Cloud Survey" data-en="Cloud Survey">Cloud Survey</h3>
-                    <p data-id="Instalasi dan konfigurasi Mergin Maps untuk manajemen survey lapangan berbasis cloud yang terintegrasi." data-en="Installation and configuration of Mergin Maps for integrated cloud-based field survey management.">Instalasi dan konfigurasi Mergin Maps untuk manajemen survey lapangan berbasis cloud yang terintegrasi.</p>
-                </div>
-                <div class="service-card reveal" style="transition-delay: 0.4s;">
-                    <div class="service-icon"><i class="fab fa-wordpress"></i></div>
-                    <h3 data-id="WordPress & Website" data-en="WordPress & Website">WordPress & Website</h3>
-                    <p data-id="Instalasi WordPress, konfigurasi hosting/domain, serta pembangunan website profesional yang responsif." data-en="WordPress installation, hosting/domain configuration, and responsive professional website development.">Instalasi WordPress, konfigurasi hosting/domain, serta pembangunan website profesional yang responsif.</p>
-                </div>
-            </div>
+        <!-- PROJECTS -->
+        <div class="section-title" id="projects">
+            <div class="line"></div>
+            <h2 data-key="titleProjects">Susunan Proyek</h2>
         </div>
-    </section>
+        <div class="grid-projects" id="projects-grid"></div>
 
-    <!-- PORTFOLIO -->
-    <section class="section-padding" id="portfolio">
-        <div class="container">
-            <div class="text-center reveal">
-                <h2 data-id="Jejak Proyek" data-en="Project Track Record">Jejak Proyek</h2>
-                <p data-id="Dedikasi profesional dalam setiap penugasan." data-en="Professional dedication in every assignment.">Dedikasi profesional dalam setiap penugasan.</p>
-            </div>
-
-            <div class="portfolio-grid">
-                <div class="portfolio-card reveal">
-                    <div class="portfolio-body">
-                        <div style="display:flex; justify-content:space-between; align-items:start;">
-                            <h4 data-id="Water Data Geospatial Analyst" data-en="Water Data Geospatial Analyst">Water Data Geospatial Analyst</h4>
-                            <i class="fas fa-water" style="color: var(--primary);"></i>
-                        </div>
-                        <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 15px;">Kementerian PUPR (2024)</p>
-                        <p data-id="Analisis relasi data spasial SDA menggunakan QGIS dan manajemen database spasial dengan PostGIS." data-en="Spatial analysis of water resources using QGIS and spatial database management with PostGIS.">Analisis relasi data spasial SDA menggunakan QGIS dan manajemen database spasial dengan PostGIS.</p>
-                        <div style="margin-top: 15px;"><span class="skill-tag">QGIS</span><span class="skill-tag">PostGIS</span></div>
-                    </div>
-                </div>
-                <div class="portfolio-card reveal" style="transition-delay: 0.1s;">
-                    <div class="portfolio-body">
-                        <div style="display:flex; justify-content:space-between; align-items:start;">
-                            <h4 data-id="Validasi Program KOTAKU" data-en="KOTAKU Program Validation">Validasi Program KOTAKU</h4>
-                            <i class="fas fa-city" style="color: var(--primary);"></i>
-                        </div>
-                        <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 15px;">Kementerian PUPR (2021-2022)</p>
-                        <p data-id="Validasi batas kumuh lapangan dan pembuatan peta interaktif berbasis cloud menggunakan ArcGIS Online." data-en="Field validation of slum boundaries and creation of cloud-based interactive maps using ArcGIS Online.">Validasi batas kumuh lapangan dan pembuatan peta interaktif berbasis cloud menggunakan ArcGIS Online.</p>
-                        <div style="margin-top: 15px;"><span class="skill-tag">ArcGIS Online</span><span class="skill-tag">WebGIS</span></div>
-                    </div>
-                </div>
-                <div class="portfolio-card reveal" style="transition-delay: 0.2s;">
-                    <div class="portfolio-body">
-                        <div style="display:flex; justify-content:space-between; align-items:start;">
-                            <h4 data-id="PTSL & Pendaftaran Tanah" data-en="PTSL & Land Registration">PTSL & Pendaftaran Tanah</h4>
-                            <i class="fas fa-file-contract" style="color: var(--primary);"></i>
-                        </div>
-                        <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 15px;">ATR / BPN (2020-2021)</p>
-                        <p data-id="Koordinasi tim untuk validasi kualitas pendaftaran tanah dan pelaporan data yuridis." data-en="Team coordination for land registration quality validation and juridical data reporting.">Koordinasi tim untuk validasi kualitas pendaftaran tanah dan pelaporan data yuridis.</p>
-                        <div style="margin-top: 15px;"><span class="skill-tag">Coordination</span><span class="skill-tag">Quality Control</span></div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FOOTER -->
-    <section class="section-padding cta-section text-center">
-        <div class="container reveal">
-            <h2 style="margin-bottom: 20px;" data-id="Siap Berkolaborasi?" data-en="Ready to Collaborate?">Siap Berkolaborasi?</h2>
-            <p style="max-width: 600px; margin: 0 auto 40px auto; opacity: 1;" data-id="Jangan ragu untuk mendiskusikan kebutuhan pemetaan Anda. Konsultasi awal gratis." data-en="Do not hesitate to discuss your mapping needs. Free initial consultation.">Jangan ragu untuk mendiskusikan kebutuhan pemetaan Anda. Konsultasi awal gratis.</p>
-            
-            <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-                <a href="mailto:genhidayatullah32@gmail.com" class="btn btn-primary"><i class="fas fa-envelope"></i> Email</a>
-                <a href="https://www.linkedin.com/in/mrday9" target="_blank" class="btn btn-outline"><i class="fab fa-linkedin"></i> LinkedIn</a>
-                <a href="https://github.com/hidayatullahgeodesy" target="_blank" class="btn btn-outline"><i class="fab fa-github"></i> GitHub</a>
-            </div>
-            
-            <div style="margin-top: 60px; font-size: 0.8rem; opacity: 0.5;">&copy; 2025 Hidayatullah. All Rights Reserved.</div>
-        </div>
-    </section>
+        <!-- FOOTER -->
+        <footer id="footer-brick"></footer>
+    </div>
 
     <script>
-        // --- SCROLL ANIMATION ---
-        const revealElements = document.querySelectorAll('.reveal');
-        const revealOnScroll = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) entry.target.classList.add('active');
-            });
-        }, { threshold: 0.1 });
-        revealElements.forEach((el) => revealOnScroll.observe(el));
+        // ============================================================
+        // DATA & TRANSLATIONS
+        // ============================================================
+        const translations = {
+            id: {
+                badge: "GIS & PEMETAAN SPECIALIST",
+                hero: "BANGUN DATA JADI <span style='color: var(--primary-blue)'>PETA.</span>",
+                sub: "Spesialis menyusun data geografis kompleks menjadi informasi visual yang kokoh dan presisi.",
+                btnContact: "Hubungi Saya",
+                btnProjects: "Lihat Proyek",
+                titleToolbox: "Kotak Alat Saya",
+                titleProjects: "Susunan Proyek",
+                footerTitle: "Siap Membangun?",
+                footerSub: "Mari diskusikan bagaimana data Anda bisa menjadi solusi visual yang hebat.",
+                services: [
+                    { title: "Survey GNSS", desc: "Pengukuran koordinat presisi dengan analisis TBC.", icon: "satellite", color: "blue" },
+                    { title: "Analisis GIS", desc: "Digitasi dan manajemen basis data QGIS/ArcGIS.", icon: "layers", color: "red" },
+                    { title: "WebGIS Dev", desc: "Pembuatan WebMaps dengan Docker & GeoServer.", icon: "code", color: "yellow" },
+                    { title: "Cloud Survey", desc: "Integrasi Mergin Maps untuk survey lapangan cloud.", icon: "cloud", color: "green" },
+                    { title: "Web Design", desc: "Pembangunan website portofolio & landing page.", icon: "monitor", color: "blue" }
+                ],
+                projects: [
+                    { title: "Water Data Analyst", org: "PUPR (2024)", color: "blue", tags: ["PostGIS", "QGIS"] },
+                    { title: "Validasi KOTAKU", org: "PUPR (2021)", color: "red", tags: ["ArcGIS", "Cloud"] },
+                    { title: "PTSL BPN", org: "ATR/BPN (2020)", color: "green", tags: ["QC", "BPN"] }
+                ]
+            },
+            en: {
+                badge: "GIS & MAPPING SPECIALIST",
+                hero: "BUILDING DATA INTO <span style='color: var(--primary-blue)'>MAPS.</span>",
+                sub: "Specialist in assembling complex geographic data into solid and precise visual information.",
+                btnContact: "Contact Me",
+                btnProjects: "View Projects",
+                titleToolbox: "My Toolbox",
+                titleProjects: "Project Stack",
+                footerTitle: "Ready to Build?",
+                footerSub: "Let's discuss how your data can become a great visual solution.",
+                services: [
+                    { title: "GNSS Survey", desc: "Precision coordinate measurement with TBC analysis.", icon: "satellite", color: "blue" },
+                    { title: "GIS Analysis", desc: "Digitization and QGIS/ArcGIS database management.", icon: "layers", color: "red" },
+                    { title: "WebGIS Dev", desc: "Building WebMaps with Docker & GeoServer.", icon: "code", color: "yellow" },
+                    { title: "Cloud Survey", desc: "Mergin Maps integration for cloud field survey.", icon: "cloud", color: "green" },
+                    { title: "Web Design", desc: "Portfolio & landing page website development.", icon: "monitor", color: "blue" }
+                ],
+                projects: [
+                    { title: "Water Data Analyst", org: "PUPR (2024)", color: "blue", tags: ["PostGIS", "QGIS"] },
+                    { title: "Validasi KOTAKU", org: "PUPR (2021)", color: "red", tags: ["ArcGIS", "Cloud"] },
+                    { title: "PTSL BPN", org: "ATR/BPN (2020)", color: "green", tags: ["QC", "BPN"] }
+                ]
+            }
+        };
 
-        // --- LANGUAGE & THEME LOGIC ---
-        const userLang = navigator.language || navigator.userLanguage; 
-        let currentLang = userLang.startsWith('id') ? 'id' : 'en';
-        
-        // Cek LocalStorage
-        let currentTheme = localStorage.getItem('theme');
-        if (!currentTheme) {
-            currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const icons = {
+            satellite: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7 9 3 5 7l4 4"/><path d="m17 11 4 4-4 4-4-4"/><path d="m4.5 15.5 2 2"/><path d="m13 13-3 3"/><path d="M2 18c0 .5.5 1 1 1h16c.5 0 1-.5 1-1v-2c0-.5-.5-1-1-1H3c-.5 0-1 .5-1 1v2Z"/></svg>`,
+            layers: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>`,
+            code: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+            cloud: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>`,
+            monitor: `<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>`
+        };
+
+        // ============================================================
+        // COMPONENTS RENDERER
+        // ============================================================
+        function createBrick(content, color = 'white', className = "") {
+            return `
+                <div class="brick-container ${className}">
+                    <div class="brick-top top-${color}">
+                        <div class="stud"><div class="stud-base"></div><div class="stud-top top-${color}"><div class="stud-shine"></div></div></div>
+                        <div class="stud"><div class="stud-base"></div><div class="stud-top top-${color}"><div class="stud-shine"></div></div></div>
+                        <div class="stud"><div class="stud-base"></div><div class="stud-top top-${color}"><div class="stud-shine"></div></div></div>
+                    </div>
+                    <div class="brick-side side-${color}"></div>
+                    <div class="brick-body color-${color}">
+                        <div class="brick-highlight"></div>
+                        ${content}
+                    </div>
+                </div>
+            `;
         }
 
-        // Apply Theme
-        document.documentElement.setAttribute('data-theme', currentTheme);
-        updateThemeIcon();
+        const surveyAssets = {
+            drone: `<svg viewBox="0 0 200 200" width="120"><rect x="40" y="95" width="120" height="15" fill="#1e272e" rx="2" /><rect x="95" y="45" width="15" height="115" fill="#1e272e" rx="2" /><rect x="75" y="80" width="55" height="40" fill="#c0392b" stroke="black" stroke-width="4" rx="4" /><rect x="75" y="70" width="55" height="10" fill="#ee5253" stroke="black" stroke-width="4" rx="4" /><rect x="40" y="90" width="120" height="10" fill="#2d3436" stroke="black" stroke-width="4" rx="2" /><rect x="95" y="40" width="10" height="110" fill="#2d3436" stroke="black" stroke-width="4" rx="2" /></svg>`,
+            rtk: `<svg viewBox="0 0 150 250" width="100"><path d="M75 100 L40 240 M75 100 L110 240 M75 100 L75 250" stroke="#c0392b" stroke-width="12" stroke-linecap="round" /><path d="M75 100 L40 240 M75 100 L110 240 M75 100 L75 250" stroke="black" stroke-width="4" fill="none" /><rect x="68" y="40" width="14" height="65" fill="#2d3436" stroke="black" stroke-width="4" /><rect x="50" y="25" width="50" height="20" fill="#f39c12" stroke="black" stroke-width="4" rx="4" /><rect x="50" y="15" width="50" height="10" fill="#feca57" stroke="black" stroke-width="4" rx="4" /></svg>`,
+            ts: `<svg viewBox="0 0 200 250" width="120"><path d="M100 100 L60 230 M100 100 L140 230 M100 100 L100 240" stroke="#f39c12" stroke-width="14" stroke-linecap="round" /><path d="M100 100 L60 230 M100 100 L140 230 M100 100 L100 240" stroke="black" stroke-width="4" fill="none" /><rect x="85" y="30" width="45" height="75" fill="#10ac84" stroke="black" stroke-width="4" rx="4" /><rect x="75" y="30" width="45" height="75" fill="#1dd1a1" stroke="black" stroke-width="4" rx="4" /><rect x="65" y="50" width="30" height="20" fill="#2d3436" stroke="black" stroke-width="4" rx="2" /><circle cx="70" cy="60" r="5" fill="#2e86de" stroke="black" stroke-width="2" /></svg>`,
+            map: `<svg viewBox="0 0 200 150" width="120"><rect x="15" y="15" width="180" height="130" fill="#dcdde1" stroke="black" stroke-width="4" rx="2" /><rect x="10" y="10" width="180" height="130" fill="white" stroke="black" stroke-width="4" rx="2" /><rect x="30" y="30" width="40" height="40" fill="#55efc4" stroke="black" stroke-width="2" /><path d="M70 70 Q 100 50 130 90 T 180 70" fill="none" stroke="#2e86de" stroke-width="4" stroke-linecap="round" /></svg>`
+        };
 
-        function updateContent() {
-            const flagImg = document.getElementById('flag-img');
-            const langLabel = document.getElementById('lang-label');
+        // ============================================================
+        // LOGIC
+        // ============================================================
+        let currentLang = 'id';
 
-            if (currentLang === 'id') {
-                flagImg.src = 'https://flagcdn.com/w40/id.png';
-                flagImg.alt = 'Indonesia Flag';
-                langLabel.innerText = 'ID';
-                document.title = "Mas Day | GIS Specialist";
-            } else {
-                flagImg.src = 'https://flagcdn.com/w40/gb.png';
-                flagImg.alt = 'UK Flag';
-                langLabel.innerText = 'EN';
-                document.title = "Mr Day | GIS Specialist";
-            }
-
-            const elements = document.querySelectorAll('[data-id]');
-            elements.forEach(el => {
-                el.style.transition = 'opacity 0.2s';
-                el.style.opacity = 0;
-                setTimeout(() => {
-                    if (currentLang === 'en') {
-                        if(el.hasAttribute('data-en')) el.innerHTML = el.getAttribute('data-en');
-                    } else {
-                        el.innerHTML = el.getAttribute('data-id');
-                    }
-                    el.style.opacity = 1;
-                }, 200);
+        function render() {
+            const data = translations[currentLang];
+            
+            // Text updates
+            document.querySelectorAll('[data-key]').forEach(el => {
+                const key = el.getAttribute('data-key');
+                if (data[key]) el.innerHTML = data[key];
             });
+            document.getElementById('hero-title').innerHTML = data.hero;
+
+            // Services Grid
+            const sGrid = document.getElementById('services-grid');
+            sGrid.innerHTML = data.services.map(s => createBrick(`
+                <div style="display:flex; flex-direction:column; align-items:center; text-align:center; color:white">
+                    <div class="service-icon-box">${icons[s.icon]}</div>
+                    <h3 style="font-weight:900; text-transform:uppercase; font-size:14px; margin-bottom:8px">${s.title}</h3>
+                    <p style="font-size:11px; font-weight:600; opacity:0.9">${s.desc}</p>
+                </div>
+            `, s.color)).join('');
+
+            // Projects Grid
+            const pGrid = document.getElementById('projects-grid');
+            pGrid.innerHTML = data.projects.map(p => createBrick(`
+                <h4 style="font-weight:900; text-transform:uppercase; font-size:22px; color: var(--primary-${p.color})">${p.title}</h4>
+                <p style="font-weight:700; opacity:0.6; font-size:14px; margin-bottom:20px">${p.org}</p>
+                <div style="display:flex; gap:8px">
+                    ${p.tags.map(t => `<span class="tag">#${t}</span>`).join('')}
+                </div>
+            `, 'white')).join('');
+
+            // Footer
+            document.getElementById('footer-brick').innerHTML = createBrick(`
+                <h2 style="font-weight:900; font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 16px">${data.footerTitle}</h2>
+                <p style="font-weight:600; font-size: 18px; opacity: 0.8; margin-bottom: 40px">${data.footerSub}</p>
+                <div style="display:flex; gap:16px; justify-content:center">
+                    <a href="mailto:genhidayatullah32@gmail.com" class="lego-btn color-red" style="color:white">Email Me</a>
+                    <a href="https://github.com/hidayatullahgeodesy" target="_blank" class="lego-btn color-white">GitHub</a>
+                </div>
+                <p style="margin-top:60px; font-size:10px; font-weight:900; opacity:0.3; letter-spacing:4px">© 2025 HIDAYATULLAH | GIS BUILDER 3D</p>
+            `, 'blue', 'footer-lego');
         }
 
-        function updateThemeIcon() {
-            const icon = document.getElementById('theme-icon');
-            if (currentTheme === 'dark') {
-                icon.className = 'fas fa-moon';
-            } else {
-                icon.className = 'fas fa-sun';
-            }
+        function toggleLang() {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            document.getElementById('langBtn').innerText = currentLang.toUpperCase();
+            render();
         }
 
         function toggleTheme() {
-            currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', currentTheme);
-            localStorage.setItem('theme', currentTheme);
-            updateThemeIcon();
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('themeIcon').innerHTML = isDark 
+                ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>'
+                : '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
         }
 
-        function toggleLanguage() {
-            currentLang = currentLang === 'id' ? 'en' : 'id';
-            updateContent();
-        }
+        // Init Assets
+        document.getElementById('drone-svg').innerHTML = surveyAssets.drone;
+        document.getElementById('rtk-svg').innerHTML = surveyAssets.rtk;
+        document.getElementById('ts-svg').innerHTML = surveyAssets.ts;
+        document.getElementById('map-svg').innerHTML = surveyAssets.map;
 
-        document.addEventListener('DOMContentLoaded', updateContent);
+        render();
     </script>
 </body>
 </html>
