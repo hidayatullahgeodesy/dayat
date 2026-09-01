@@ -504,8 +504,12 @@
     const listEl = document.getElementById('projectList');
     listEl.innerHTML = '';
     
-    // Hapus marker yang lama
-    markers.forEach(m => m.remove());
+    // Hapus marker yang lama (Perbaikan MapLibre API)
+    markers.forEach(item => {
+        if (item && item.marker) {
+            item.marker.remove();
+        }
+    });
     markers = [];
 
     projects.forEach((p, i) => {
